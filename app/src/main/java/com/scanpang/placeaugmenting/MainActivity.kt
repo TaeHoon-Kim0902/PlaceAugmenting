@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.util.Log
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.google.ar.core.Anchor
@@ -67,9 +68,21 @@ class MainActivity : ComponentActivity() {
 
 suspend fun verifyBuildingFromVworld(lat: Double, lng: Double): String? = withContext(Dispatchers.IO) {
     try {
-        val apiKey = "BuildConfig.VWORLD_API_KEY"
+        val apiKey = BuildConfig.VWORLD_API_KEY
         val domain = "http://localhost"
-        val urlString = "http://api.vworld.kr/req/wfs?key=$apiKey&domain=$domain&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_c_bldginfo&OUTPUTFORMAT=application/json&SRSNAME=EPSG:4326&CQL_FILTER=INTERSECTS(ag_geom,%20POINT($lng%20$lat))"
+
+        val offset = 0.0002
+        val minX = lng - offset
+        val minY = lat - offset
+        val maxX = lng + offset
+        val maxY = lat + offset
+
+        val bboxString = "$minY,$minX,$maxY,$maxX,EPSG:4326"
+
+        val urlString = "http://api.vworld.kr/req/wfs?key=$apiKey&domain=$domain&SERVICE=WFS&VERSION=1.1.0&REQUEST=GetFeature&TYPENAME=lt_c_bldginfo&OUTPUTFORMAT=application/json&SRSNAME=EPSG:4326&BBOX=$bboxString&MAXFEATURES=1"
+
+        Log.d("ScanPang_Network", "🌐 Vworld BBOX 좌표: [minY(최소위도): $minY, minX(최소경도): $minX, maxY(최대위도): $maxY, maxX(최대경도): $maxX]")
+        Log.d("ScanPang_Network", "🌐 Vworld 요청 URL: $urlString")
 
         val url = URL(urlString)
         val connection = url.openConnection() as HttpURLConnection
@@ -98,7 +111,7 @@ suspend fun verifyBuildingFromVworld(lat: Double, lng: Double): String? = withCo
 
 suspend fun searchBuildingNameFromKakao(lat: Double, lng: Double): String? = withContext(Dispatchers.IO) {
     try {
-        val kakaoApiKey = "BuildConfig.KAKAO_API_KEY"
+        val kakaoApiKey = BuildConfig.KAKAO_API_KEY
         val urlString = "https://dapi.kakao.com/v2/local/geo/coord2address.json?x=$lng&y=$lat"
 
         val url = URL(urlString)
@@ -230,6 +243,8 @@ fun GeospatialARScreen() {
                                             val hitGeoPose = earth.getGeospatialPose(hitResult.hitPose)
                                             val targetLat = hitGeoPose.latitude
                                             val targetLng = hitGeoPose.longitude
+
+                                            Log.d("ScanPang_Anchor", "📍 앵커 타격 성공! [위도: $targetLat, 경도: $targetLng, 고도: ${hitGeoPose.altitude}]")
 
                                             geospatialAnchors.values.forEach { it.detach() }
                                             geospatialAnchors.clear()

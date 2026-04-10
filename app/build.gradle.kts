@@ -49,9 +49,9 @@ android {
     }
 
     defaultConfig {
-        val vworldKey = localProperties.getProperty("8318D83C-01B1-323C-A875-1D597E81CB21") ?: ""
-        val kakaoKey = localProperties.getProperty("91a1ccb6ffdc2049a5236def748c80d0") ?: ""
-        val arcoreKey = localProperties.getProperty("AIzaSyA4GoSuNsNICoh4EhWBUZlj1HVCBuWzR8w") ?: ""
+        val vworldKey = localProperties.getProperty("VWORLD_API_KEY") ?: ""
+        val kakaoKey = localProperties.getProperty("KAKAO_API_KEY") ?: ""
+        val arcoreKey = localProperties.getProperty("ARCORE_API_KEY") ?: ""
 
         buildConfigField("String", "VWORLD_API_KEY", "\"$vworldKey\"")
         buildConfigField("String", "KAKAO_API_KEY", "\"$kakaoKey\"")
